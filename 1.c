@@ -8,7 +8,7 @@
 #define INCORRECT_INPUT 2
 #define NULL_REFERENCE_INPUT 3
 
-#define SIGN_MASK (1u << (sizeof(int) * 8 - 1)) // we live in (2^8)^sizeof(int) number system => digit is 8^sizeof(int) bits long => need mask 8^sizeof(int) bits long with 1 at the beginning to check the sign.
+#define SIGN_MASK (1u << (sizeof(int) * 8 - 1)) // we live in (2^8)^sizeof(int) number system => digit is 8 * sizeof(int) bits long => need mask 8 * sizeof(int) bits long with 1 at the beginning to check the sign.
 #define ABS_MASK (~SIGN_MASK)
 
 // Welcome to my билингвальный код
@@ -18,7 +18,8 @@ typedef struct BigInt
 {
     int high_digit; // the high bit of the high digit stores the info about SIGN
     unsigned int *coefs;
-    // coef[0] = n - polynomial power-1, coef[1:n] - digits in LE format
+    // coefs[0] = n = power-1
+    // coefs[1:n] are digits in LE format
     // base: (2^8)^sizeof(int)
     /* как в unsigned int влезает 8*sizeof(int)-битная цифра?
        Ответ: unsigned int - 32 бита, sizeof(int) обычно 4
@@ -70,7 +71,7 @@ int Init(BigInt **big_int, int power, unsigned int *coefs)
     return SUCCESS;
 }
 
-void Deinit(BigInt **big_int)
+void DeInit(BigInt **big_int)
 {
     if (big_int && *big_int)
     {
@@ -111,6 +112,7 @@ int SumMagnitude(BigInt *a, const BigInt *b)
         a->coefs[0] = maxLen;
         lenA = maxLen;
     }
+    // Otherwise don't realloc a->coefs because if you sum n-bit number with (n-1)-bit you'll never get (n+2)-bit number
 
     // Сложение цифр
     for (unsigned int i = 1; i <= lenB; i++)
@@ -180,10 +182,10 @@ int main()
         printf("%d", (big_int2->coefs)[i]);
     }
 
-    SumMagnitude(big_int1, big_int2);
-    printf("\n%d ", big_int1->high_digit);
-    for (int i = 0; i < 5; i++)
-    {
-        printf("%d", (big_int1->coefs)[i]);
-    }
+    // SumMagnitude(big_int1, big_int2);
+    // printf("\n%d ", big_int1->high_digit);
+    // for (int i = 0; i < 5; i++)
+    // {
+    //     printf("%d", (big_int1->coefs)[i]);
+    // }
 }
